@@ -411,7 +411,7 @@ export const STRUCTURES: Structure[] = [
     },
     detect: [
       /\bif\b[^.,]*,[^.]*\b(?:would|could|might)\b(?!(?: not| never| certainly| definitely| probably| still| easily)? have (?:been|\w+ed|\w+en|done|gone|made|seen|told|had|bought|taken|known|got|met|left|lost|paid|sent|spent|kept|found|become)\b)(?! be grateful)(?! appreciate)/i,
-      /\b(?:would|could|might)\b(?!(?: not| never| certainly| definitely| probably| still| easily)? have (?:been|\w+ed|\w+en|done|gone|made|seen|told|had|bought|taken|known|got|met|left|lost|paid|sent|spent|kept|found|become)\b)(?! be grateful)(?! appreciate)[^.]*\bif (?!you could|you would)[^.]*\b(?:were|was|did|had|\w+ed|took|ate|spent|taught|lived|read|went|knew|got|made)\b/i,
+      /\b(?:would|could|might)\b(?!(?: not| never| certainly| definitely| probably| still| easily)? have (?:been|\w+ed|\w+en|done|gone|made|seen|told|had|bought|taken|known|got|met|left|lost|paid|sent|spent|kept|found|become)\b)(?! be grateful)(?! appreciate)[^.]*\bif (?!you could|you would|so\b|not\b|necessary\b|possible\b|any\b|required\b)[^.]*\b(?:were|was|did|had|\w+ed|took|ate|spent|taught|lived|read|went|knew|got|made)\b/i,
       /(?:^|[.!?;,]\s*)were (?:\w+ ){1,2}(?:not )?to\b/i,
     ],
   },

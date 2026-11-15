@@ -1,6 +1,6 @@
 // Offline support: precache pages, cache-first for static assets, network-first for pages.
-const CACHE = "grammar-gym-v2";
-const PAGES = ["/", "/learn", "/practice", "/type", "/fix", "/check", "/vocab", "/progress"];
+const CACHE = "grammar-gym-v3";
+const PAGES = ["/", "/learn", "/practice", "/read", "/type", "/fix", "/check", "/vocab", "/progress"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PAGES)).then(() => self.skipWaiting()));

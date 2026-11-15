@@ -54,4 +54,22 @@ export type Vocab = {
   use: "T1" | "T2" | "Both";
   instead?: string;
   collocations?: string[];
+  level?: "C2";
+  /** where it is safe to use */
+  register?: "informal" | "formal" | "academic";
+};
+
+/** [register, title, prompt, text] */
+export type LetterTuple = ["Formal" | "Semi-formal" | "Informal", string, string, string];
+/** [essay type, title/topic, prompt, text] */
+export type EssayTuple = ["Opinion" | "Discussion" | "Advantages & disadvantages" | "Problem & solution" | "Two-part question", string, string, string];
+
+export type ModelText = {
+  id: string;
+  kind: "letter" | "essay";
+  type: string;
+  title: string;
+  prompt: string;
+  text: string;
+  words: number;
 };

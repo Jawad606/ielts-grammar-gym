@@ -8,12 +8,13 @@ export type Progress = {
   fixes: Record<string, number>;
   days: Record<string, number>; // yyyy-mm-dd -> answers
   answers: Record<string, string>; // last answer per exercise
+  read: Record<string, number>; // model id -> timestamp
   typing: { n: number; best: number; wpmSum: number; accSum: number; memN: number; memAccSum: number };
 };
 
 const KEY = "ielts-grammar-gym:v1";
 const EMPTY_TYPING = { n: 0, best: 0, wpmSum: 0, accSum: 0, memN: 0, memAccSum: 0 };
-const EMPTY: Progress = { ex: {}, vocab: {}, fixes: {}, days: {}, answers: {}, typing: EMPTY_TYPING };
+const EMPTY: Progress = { ex: {}, vocab: {}, fixes: {}, days: {}, answers: {}, read: {}, typing: EMPTY_TYPING };
 const DAY = 86_400_000;
 export const INTERVALS = [0, 1, 3, 7, 14, 30]; // days per Leitner box
 

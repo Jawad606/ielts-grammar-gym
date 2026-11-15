@@ -1,4 +1,6 @@
 import type { Vocab } from "../lib/types.ts";
+import { GROUPS2 } from "./vocab2.ts";
+import { GROUPS3 } from "./vocab3.ts";
 
 /** [word, part of speech, meaning, example, instead of (weaker word)] */
 type V = [string, string, string, string, string?];
@@ -238,7 +240,18 @@ const GROUPS: { topic: string; use: Vocab["use"]; items: V[] }[] = [
   },
 ];
 
-export const VOCAB: Vocab[] = GROUPS.flatMap((g) =>
-  g.items.map(([word, pos, meaning, example, instead]) => ({ word, pos, meaning, example, instead, topic: g.topic, use: g.use })),
+const ALL_GROUPS: { topic: string; use: Vocab["use"]; register?: Vocab["register"]; items: V[] }[] = [...GROUPS, ...GROUPS2, ...GROUPS3];
+
+export const VOCAB: Vocab[] = ALL_GROUPS.flatMap((g) =>
+  g.items.map(([word, pos, meaning, example, instead]) => ({
+    word, pos, meaning, example, instead, topic: g.topic, use: g.use,
+    ...(g.register ? { level: "C2" as const, register: g.register } : {}),
+  })),
 );
-export const VOCAB_TOPICS = GROUPS.map((g) => g.topic);
+
+export const REGISTER_NOTE: Record<NonNullable<Vocab["register"]>, string> = {
+  informal: "Informal letters only. Never use in essays or formal letters.",
+  formal: "Formal and semi-formal letters.",
+  academic: "Task 2 essays (and formal letters). Too formal for letters to friends.",
+};
+export const VOCAB_TOPICS = ALL_GROUPS.map((g) => g.topic);

@@ -44,6 +44,8 @@ export default function Home() {
           <Link className="btn" href="/practice?mode=guided">Guided practice</Link>
           <Link className="btn" href="/practice?mode=choose&task=T1">Task 1 letters only</Link>
           <Link className="btn" href="/practice?mode=choose&task=T2">Task 2 essays only</Link>
+          <Link className="btn" href="/read?kind=letter">Read 50 model letters</Link>
+          <Link className="btn" href="/read?kind=essay">Read 50 model essays</Link>
           <Link className="btn" href="/type">Typing: copy sentences</Link>
           <Link className="btn" href="/type?mode=memory">Typing: from memory</Link>
         </div>
@@ -64,6 +66,7 @@ export default function Home() {
         <ol className="small" style={{ paddingLeft: 18, margin: 0 }}>
           <li><b>Learn</b>: read when and where each structure fits in a letter or essay.</li>
           <li><b>Practise</b>: the &ldquo;Choose&rdquo; mode hides the structure, so you decide which one fits. That&rsquo;s how you learn <i>when</i> to use it.</li>
+          <li><b>Read</b>: study 50 model letters and 50 essays with structures and band-7 words highlighted.</li>
           <li><b>Type</b>: copy or recall model sentences to build muscle memory for structures and natural vocabulary.</li>
           <li><b>Fix it</b>: correct common errors (Grammatical Accuracy).</li>
           <li><b>Check</b>: paste a full letter or essay to see your range and possible errors.</li>

@@ -1,6 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
-import { VOCAB, VOCAB_TOPICS } from "@/data/vocab";
+import { VOCAB, VOCAB_TOPICS, REGISTER_NOTE } from "@/data/vocab";
+import type { Vocab } from "@/lib/types";
+import RegisterQuiz from "@/components/RegisterQuiz";
 import { useProgress } from "@/lib/store";
 
 export default function VocabPage() {
@@ -9,6 +11,8 @@ export default function VocabPage() {
   const [topic, setTopic] = useState("");
   const [filter, setFilter] = useState<"all" | "star" | "new">("all");
   const [flash, setFlash] = useState(false);
+  const [quiz, setQuiz] = useState(false);
+  const [c2, setC2] = useState(false);
   const [fi, setFi] = useState(0);
   const [flip, setFlip] = useState(false);
 
@@ -17,10 +21,11 @@ export default function VocabPage() {
     return VOCAB.filter(
       (v) =>
         (!topic || v.topic === topic) &&
+        (!c2 || v.level === "C2") &&
         (filter === "all" || (filter === "star" ? p.vocab[v.word] === "star" : p.vocab[v.word] !== "known")) &&
         (!s || v.word.toLowerCase().includes(s) || v.meaning.toLowerCase().includes(s) || (v.instead ?? "").toLowerCase().includes(s)),
     );
-  }, [q, topic, filter, p.vocab]);
+  }, [q, topic, filter, p.vocab, c2]);
 
   const mark = (w: string, m: "star" | "known") =>
     update((pp) => {
@@ -52,11 +57,15 @@ export default function VocabPage() {
             {f === "all" ? "All" : f === "new" ? "Not known yet" : "★ Starred"}
           </button>
         ))}
+        <button className={`chip ${c2 ? "on" : ""}`} onClick={() => { setC2(!c2); setFi(0); }}>C2 only</button>
         <span style={{ flex: 1 }} />
-        <button className={`chip ${flash ? "on" : ""}`} onClick={() => { setFlash(!flash); setFlip(false); }}>Flashcards</button>
+        <button className={`chip ${flash ? "on" : ""}`} onClick={() => { setFlash(!flash); setQuiz(false); setFlip(false); }}>Flashcards</button>
+        <button className={`chip ${quiz ? "on" : ""}`} onClick={() => { setQuiz(!quiz); setFlash(false); }}>Register quiz</button>
       </div>
 
-      {flash ? (
+      {quiz ? (
+        <RegisterQuiz />
+      ) : flash ? (
         card ? (
           <div className="stack">
             <div className="card flash" onClick={() => setFlip(!flip)}>
@@ -71,6 +80,7 @@ export default function VocabPage() {
                   <h2 style={{ fontSize: "1.5rem" }}>{card.word} <span className="small muted">({card.pos})</span></h2>
                   <p>{card.meaning}</p>
                   <p className="model" style={{ textAlign: "left" }}>{card.example}</p>
+                  {card.register && <RegBadge v={card} />}
                 </>
               )}
             </div>
@@ -96,11 +106,26 @@ export default function VocabPage() {
               </div>
               <div className="small" style={{ marginTop: 2 }}>{v.meaning}{v.instead && <span className="muted"> · instead of <span className="wrong">{v.instead}</span></span>}</div>
               <div className="small" style={{ marginTop: 6, fontStyle: "italic" }}>{v.example}</div>
-              <div style={{ marginTop: 6 }}><span className={`tag ${v.use === "T1" ? "t1" : v.use === "T2" ? "t2" : "both"}`}>{v.use === "Both" ? "T1 + T2" : v.use}</span> <span className="small muted">{v.topic}</span></div>
+              {v.register ? (
+                <div style={{ marginTop: 6 }}><RegBadge v={v} /></div>
+              ) : (
+                <div style={{ marginTop: 6 }}><span className={`tag ${v.use === "T1" ? "t1" : v.use === "T2" ? "t2" : "both"}`}>{v.use === "Both" ? "T1 + T2" : v.use}</span> <span className="small muted">{v.topic}</span></div>
+              )}
             </div>
           ))}
         </div>
       )}
     </main>
+  );
+}
+
+function RegBadge({ v }: { v: Vocab }) {
+  if (!v.register) return null;
+  const cls = v.register === "informal" ? "warn" : v.register === "formal" ? "t1" : "t2";
+  const label = v.register === "informal" ? "C2 · Informal only" : v.register === "formal" ? "C2 · Formal letters" : "C2 · Essays";
+  return (
+    <div className="small" style={{ textAlign: "left" }}>
+      <span className={`tag ${cls}`}>{label}</span> <span className="muted">{REGISTER_NOTE[v.register]}</span>
+    </div>
   );
 }

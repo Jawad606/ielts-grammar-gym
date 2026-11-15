@@ -17,7 +17,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { id: "if-would", re: /\bif (?:the \w+|i|we|you|he|she|they|it|people|governments?|public transport) would (?!you|be so kind|like)\b/i, msg: "No 'would' in the if-clause — use past simple or 'were'.", fix: "If public transport were free, people would…" },
   { id: "he-dont", re: /\b(?:he|she|it) don't\b/i, msg: "Third person singular: 'doesn't'.", fix: "He doesn't…" },
   { id: "suggest-to", re: /\b(?:suggest|recommend)(?:ed|s)? (?:him|her|me|them|you|us) to\b/i, msg: "'Suggest/recommend someone to do' is incorrect.", fix: "I suggest that you visit… / I recommend visiting…" },
-  { id: "explain-me", re: /\b(?:explain|describe|say)(?:ed|s)? (?:me|him|her|us|them)\b/i, msg: "Explain/describe/say something TO someone.", fix: "Could you explain to me…" },
+  { id: "explain-me", re: /\b(?:explain|describe|say)(?:ed|s|d)? (?:me|him|her|us|them)\b(?! as\b)/i, msg: "Explain/describe/say something TO someone.", fix: "Could you explain to me…" },
   { id: "discuss-about", re: /\b(?:discuss|discussed|discussing|emphasi[sz]e[sd]?|stress(?:ed)?)\s+about\b/i, msg: "This verb takes a direct object — no 'about'.", fix: "discuss the issue / emphasise the point" },
   { id: "reach-to", re: /\b(?:reach|reached|reaching|contact|contacted|contacting|enter|entered|entering)\s+to\b/i, msg: "This verb takes a direct object — no 'to'.", fix: "reach the airport / contact the manager" },
   { id: "return-back", re: /\b(?:return|revert|repeat|reply)(?:ed|ing|s)? back\b/i, msg: "'Back' is redundant here.", fix: "return / revert / reply" },
@@ -33,13 +33,13 @@ export const ERROR_RULES: ErrorRule[] = [
 
   // ── nouns & articles ──
   { id: "uncountable-plural", re: /\b(?:advices|informations|furnitures|equipments|luggages|baggages|knowledges|homeworks|feedbacks|evidences|accommodations|staffs|trafics|traffics|sceneries|vocabularies)\b/i, msg: "This noun is uncountable — no plural -s.", fix: "advice, information, furniture, luggage, feedback…" },
-  { id: "a-uncountable", re: /\b(?:a|an) (?:advice|information|furniture|equipment|luggage|baggage|news|homework|research|knowledge|feedback|evidence|accommodation|leave|traffic)\b/i, msg: "Uncountable noun — no 'a/an'.", fix: "a piece of advice / some information / a day's leave" },
+  { id: "a-uncountable", re: /\b(?:a|an) (?:advice|information|furniture|equipment|luggage|baggage|news|homework|research|knowledge|feedback|evidence|accommodation|leave|traffic)\b(?!\s+(?:jam|lights?|warden|project|paper|team|centre|center|grant|programme|program|officer|package|story|item|report|assistant|student|day|budget))(?!-)/i, msg: "Uncountable noun — no 'a/an'.", fix: "a piece of advice / some information / a day's leave" },
   { id: "peoples", re: /\bpeoples\b/i, msg: "'People' is already plural.", fix: "people" },
   { id: "this-plural", re: /\bthis (?:people|problems|issues|days|things|children|students|countries|reasons|kinds)\b/i, msg: "'This' + singular; 'these' + plural.", fix: "these people / these problems" },
   { id: "these-kind", re: /\bthese (?:kind|type|sort) of\b/i, msg: "Use 'this kind of' or 'these kinds of'.", fix: "this kind of problem / these kinds of problems" },
-  { id: "much-people", re: /\bmuch (?:people|students|cars|children|countries|jobs|problems|tourists|vehicles)\b/i, msg: "'Much' is for uncountable nouns; use 'many' with countable plurals.", fix: "many people" },
+  { id: "much-people", re: /(?<!\bhow |\bso |\bas |\btoo )\bmuch (?:people|students|cars|children|countries|jobs|problems|tourists|vehicles)\b/i, msg: "'Much' is for uncountable nouns; use 'many' with countable plurals.", fix: "many people" },
   { id: "less-people", re: /\bless (?:people|students|cars|children|jobs|vehicles|tourists|accidents|crimes)\b/i, msg: "'Fewer' for countable nouns.", fix: "fewer people" },
-  { id: "missing-the-place", re: /\b(?:at|reach|reached|reaching|arrive at|arrived at|in|into|to|from|near) (?:airport|hotel|restaurant|station|cinema|bank|library|gym|museum|office|supermarket|shop|mall|post office|venue)\b/i, msg: "This place probably needs an article (the/a).", fix: "at the airport / reached the restaurant" },
+  { id: "missing-the-place", re: /\b(?:at|reach|reached|reaching|arrive at|arrived at|in|into|to|from|near) (?:airport|hotel|restaurant|station|cinema|bank|library|gym|museum|office|supermarket|shop|mall|post office|venue)\b(?!-)/i, msg: "This place probably needs an article (the/a).", fix: "at the airport / reached the restaurant" },
   { id: "missing-article-adj", re: /\b(?:i|we|he|she|they) (?:lost|bought|ordered|booked|found|left) (?:blue|red|black|white|green|brown|grey|gray|new|old|small|big|large|expensive|cheap|leather|silver|gold) (?!and\b)\w+(?<!s)\b/i, msg: "Singular noun — add an article or possessive.", fix: "I lost a blue bag / my black wallet" },
   { id: "the-society", re: /\bthe (?:society|nature|mankind|humanity)\b(?! of| that| which| in| we)/i, msg: "Used in a general sense, these nouns take no article.", fix: "society, nature" },
   { id: "a-vowel", re: /\ba (?!one\b|once\b|uni\w*|use\w*|usu\w*|euro\w*|eu\w*|ewe\b|u\b|util\w*|us\b)[aeiou]\w*/i, msg: "Use 'an' before a vowel sound.", fix: "an apple, an hour, an issue" },
@@ -54,7 +54,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { id: "alone-with", re: /\balone with\b/i, msg: "Did you mean 'along with'?", fix: "my car key along with my house keys" },
   { id: "in-these-days", re: /\bin (?:these days|now a days|nowadays)\b/i, msg: "Use 'these days' or 'nowadays' without 'in'.", fix: "Nowadays, …" },
   { id: "nowadays-split", re: /\bnow a days\b/i, msg: "One word.", fix: "nowadays" },
-  { id: "on-yesterday", re: /\b(?:on|in|at) (?:yesterday|tomorrow|last (?:week|month|year|night)|next (?:week|month|year))\b/i, msg: "No preposition before yesterday / tomorrow / last / next.", fix: "last week, I…" },
+  { id: "on-yesterday", re: /\b(?:on|in|at) (?:yesterday|tomorrow|last (?:week|month|year|night)|next (?:week|month|year))\b(?!'s|’s)/i, msg: "No preposition before yesterday / tomorrow / last / next.", fix: "last week, I…" },
   { id: "since-duration", re: /\bsince (?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|many|several|a few) (?:years|months|weeks|days|hours)\b/i, msg: "'Since' + point in time; 'for' + period.", fix: "for three years / since 2021" },
   { id: "what-it-is", re: /\bwhat [^.]{3,40}\b it is that\b/i, msg: "In a cleft sentence, don't add 'it'.", fix: "What I want to say is that…" },
   { id: "not-only-noinv", re: /(?:^|[.!?]\s*)not only (?:i|we|you|he|she|they|it|the \w+|people|tourism|technology) (?!does|do|did|is|are|was|were|has|have|had|can|will|would)\w+/i, msg: "At the start of a sentence, 'Not only' needs inversion.", fix: "Not only does tourism create jobs, but…" },
@@ -64,6 +64,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { id: "i-want", re: /\bi (?:want|need) (?:you to|a|an|the|to request|to ask)\b/i, msg: "'I want…' sounds like a demand.", fix: "I would be grateful if you could…", only: "formal" },
   { id: "writing-you", re: /\bwriting you\b/i, msg: "In British English, write TO someone.", fix: "I am writing to you / I am writing to…" },
   { id: "informal-words", re: /\b(?:gonna|wanna|gotta|kids|guys|stuff|lots of|okay|ok|awesome|cool|pretty good|super)\b/i, msg: "Too informal for this register.", fix: "children / things / a great deal of / many", only: "formal" },
+  { id: "idiom-formal", re: /\b(?:snowed under|over the moon|on cloud nine|blessing in disguise|the last straw|once in a blue moon|hit the ground running|learn(?:ing|ed|t)? the ropes|out of the blue|under the weather|weight off (?:my|your|his|her|our|their) mind|piece of cake|break the ice|call it a day|in the same boat|up to (?:my|our) ears|let off steam|an arm and a leg|stone's throw|off the beaten track|best of both worlds|sleep on it|cold feet|bit(?:e|ten) off more than|fingers crossed|the ball is in|play it by ear|tip of my tongue|hands are tied|rain check|fish out of water|back to square one|midnight oil|sit tight|hit it off|in the nick of time|over a new leaf|the hang of|put my feet up|out of this world|time flies|better late than never|no hard feelings|rings? a bell|take it easy)\b/i, msg: "This idiom is informal. It suits a letter to a friend, not a formal letter or essay.", fix: "use a neutral or academic phrase instead (see Words → C2)", only: "formal" },
   { id: "etc", re: /\betc\.?/i, msg: "Avoid 'etc.' in IELTS — give a specific example instead.", fix: "such as… / for example…", only: "formal" },
 ];
 

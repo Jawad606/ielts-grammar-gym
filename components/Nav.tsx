@@ -5,6 +5,7 @@ import { useEffect } from "react";
 
 const I = {
   home: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
+  read: <path d="M2 5c3-1 6-1 10 1 4-2 7-2 10-1v14c-3-1-6-1-10 1-4-2-7-2-10-1zM12 6v14" />,
   learn: <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7M8 11h7" />,
   practice: <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />,
   type: <path d="M3 7h18v10H3zM6 10h1M9 10h1M12 10h1M15 10h1M18 10h0M7 14h10" />,
@@ -17,6 +18,7 @@ const I = {
 const LINKS: [string, string, keyof typeof I][] = [
   ["/", "Home", "home"],
   ["/learn", "Learn", "learn"],
+  ["/read", "Read", "read"],
   ["/practice", "Practise", "practice"],
   ["/type", "Type", "type"],
   ["/fix", "Fix it", "fix"],

@@ -3,10 +3,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { EXERCISES } from "@/data/exercises";
 import { STRUCTURES, STRUCTURE_BY_ID } from "@/data/structures";
 import { VOCAB, VOCAB_TOPICS } from "@/data/vocab";
+import { LETTERS, ESSAYS, MODEL_BY_ID, typeableParagraphs } from "@/data/models";
+import { detectStructures } from "@/data/structures";
 import { CTX_LABEL, type Ctx } from "@/lib/types";
 import { useProgress, logTyping } from "@/lib/store";
 
-type Source = "structures" | "words";
+type Source = "structures" | "words" | "models";
 type Mode = "copy" | "memory";
 type Item = { id: string; text: string; prompt: string; label: string; hl: [number, number] | null; ctx?: Ctx; pattern?: string };
 
@@ -81,6 +83,8 @@ export default function TypePage() {
   const [task, setTask] = useState<"all" | "T1" | "T2">("all");
   const [sid, setSid] = useState("");
   const [topic, setTopic] = useState("");
+  const [modelKind, setModelKind] = useState<"letter" | "essay">("letter");
+  const [modelId, setModelId] = useState("");
   const [queue, setQueue] = useState<Item[]>([]);
   const [k, setK] = useState(0);
   const [typed, setTyped] = useState("");
@@ -95,6 +99,11 @@ export default function TypePage() {
     if (q.get("s")) setSid(q.get("s")!);
     if (q.get("mode") === "memory") setMode("memory");
     if (q.get("src") === "words") setSource("words");
+    if (q.get("src") === "models") {
+      setSource("models");
+      const id = q.get("id");
+      if (id && MODEL_BY_ID[id]) { setModelId(id); setModelKind(MODEL_BY_ID[id].kind); }
+    }
   }, []);
 
   const items: Item[] = useMemo(() => {
@@ -104,13 +113,31 @@ export default function TypePage() {
         return { id: e.id, text: e.model, prompt: e.situation, label: st.name, pattern: st.pattern, hl: structureRange(e.model, e.structureId), ctx: e.ctx };
       });
     }
+    if (source === "models") {
+      const pool = modelId ? [MODEL_BY_ID[modelId]] : modelKind === "letter" ? LETTERS : ESSAYS;
+      return pool.flatMap((m) => {
+        const ps = typeableParagraphs(m);
+        return ps.map((para, i) => {
+          const sid = detectStructures(para)[0];
+          const st = sid ? STRUCTURE_BY_ID[sid] : undefined;
+          return {
+            id: `${m.id}-${i}`,
+            text: para,
+            prompt: `${m.title}: paragraph ${i + 1} of ${ps.length}. Recall it as closely as you can.`,
+            label: `${m.title} · ¶${i + 1}`,
+            pattern: st ? `${st.name}: ${st.pattern}` : undefined,
+            hl: sid ? structureRange(para, sid) : null,
+          } as Item;
+        });
+      });
+    }
     return VOCAB.filter((v) => !topic || v.topic === topic).map((v) => ({
       id: v.word, text: v.example, prompt: `Use “${v.word}” (${v.meaning})${v.instead ? ` instead of “${v.instead}”` : ""}.`, label: v.word, hl: wordRange(v.example, v.word),
     }));
-  }, [source, task, sid, topic]);
+  }, [source, task, sid, topic, modelKind, modelId]);
 
   useEffect(() => {
-    setQueue(shuffle(items));
+    setQueue(source === "models" && modelId ? items : shuffle(items));
     setK(0);
     reset();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -150,7 +177,7 @@ export default function TypePage() {
   };
 
   const next = () => {
-    if (k + 1 >= queue.length) { setQueue(shuffle(items)); setK(0); }
+    if (k + 1 >= queue.length) { setQueue(source === "models" && modelId ? items : shuffle(items)); setK(0); }
     else setK(k + 1);
     reset();
   };
@@ -220,6 +247,7 @@ export default function TypePage() {
           <span style={{ width: 8 }} />
           <button className={`chip ${source === "structures" ? "on" : ""}`} onClick={() => setSource("structures")}>Structures (500)</button>
           <button className={`chip ${source === "words" ? "on" : ""}`} onClick={() => setSource("words")}>Vocabulary ({VOCAB.length})</button>
+          <button className={`chip ${source === "models" ? "on" : ""}`} onClick={() => setSource("models")}>Model paragraphs</button>
         </div>
         {source === "structures" ? (
           <div className="row" style={{ flexWrap: "nowrap" }}>
@@ -229,6 +257,16 @@ export default function TypePage() {
             <select value={sid} onChange={(e) => setSid(e.target.value)} aria-label="Structure">
               <option value="">All structures</option>
               {structOptions.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </select>
+          </div>
+        ) : source === "models" ? (
+          <div className="row" style={{ flexWrap: "nowrap" }}>
+            <select value={modelKind} onChange={(e) => { setModelKind(e.target.value as "letter" | "essay"); setModelId(""); }} style={{ width: "auto" }} aria-label="Letters or essays">
+              <option value="letter">Letters</option><option value="essay">Essays</option>
+            </select>
+            <select value={modelId} onChange={(e) => setModelId(e.target.value)} aria-label="Model text">
+              <option value="">All (shuffled)</option>
+              {(modelKind === "letter" ? LETTERS : ESSAYS).map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
             </select>
           </div>
         ) : (
@@ -242,11 +280,11 @@ export default function TypePage() {
       {item && (
         <div className="card stack">
           <div className="row between">
-            {item.ctx ? <span className={`tag ${item.ctx.startsWith("T1") ? "t1" : "t2"}`}>{CTX_LABEL[item.ctx]}</span> : <span className="tag both">Vocabulary</span>}
+            {item.ctx ? <span className={`tag ${item.ctx.startsWith("T1") ? "t1" : "t2"}`}>{CTX_LABEL[item.ctx]}</span> : <span className="tag both">{source === "models" ? "Model text" : "Vocabulary"}</span>}
             <span className="small muted">{k + 1} / {queue.length}</span>
           </div>
 
-          <div className="small"><b>{source === "structures" ? "Structure" : "Word"}:</b> <span className="hl-label">{item.label}</span></div>
+          <div className="small"><b>{source === "structures" ? "Structure" : source === "models" ? "Text" : "Word"}:</b> <span className="hl-label">{item.label}</span></div>
 
           {/* target sentence */}
           {(mode === "copy" || phase !== "type") && (

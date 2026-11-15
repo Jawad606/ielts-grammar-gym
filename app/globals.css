@@ -110,7 +110,7 @@ p { margin: 0 0 0.8em; }
   cursor: pointer;
   white-space: nowrap;
 }
-.chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.chip.on:not(.legend) { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 
@@ -185,3 +185,26 @@ th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
 .typein { min-height: 64px; font-size: 1.05rem; }
 @keyframes blink { 50% { border-color: transparent; } }
 @media (max-width: 420px) { .nav a { min-width: 0; padding: 4px 2px; font-size: 0.62rem; } .nav svg { width: 20px; height: 20px; } }
+
+/* read */
+.readitem { display: block; width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.readitem:hover { border-color: var(--accent); }
+.prompt { background: var(--accent-soft); border-color: transparent; }
+.modeltext { font-size: 1.05rem; line-height: 1.75; }
+.modeltext p { margin: 0 0 1em; }
+.modeltext p:last-child { margin-bottom: 0; }
+.mk { border-radius: 4px; padding: 1px 2px; cursor: pointer; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.vk { cursor: pointer; text-decoration: underline dotted var(--accent) 2px; text-underline-offset: 4px; color: var(--accent); font-weight: 600; }
+.picked { outline: 2px solid var(--ink); outline-offset: 1px; }
+.c0 { background: rgba(66, 133, 244, 0.18); } .c1 { background: rgba(219, 68, 55, 0.16); }
+.c2 { background: rgba(244, 180, 0, 0.24); } .c3 { background: rgba(15, 157, 88, 0.18); }
+.c4 { background: rgba(171, 71, 188, 0.18); } .c5 { background: rgba(0, 172, 193, 0.2); }
+.c6 { background: rgba(255, 112, 67, 0.2); } .c7 { background: rgba(124, 179, 66, 0.22); }
+.chip.legend { color: var(--ink); border-color: transparent; }
+.chip.legend.on { outline: 2px solid var(--ink); background-blend-mode: normal; }
+.pickbar { position: sticky; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 5; box-shadow: 0 6px 24px rgba(0,0,0,0.15); }
+/* many nav items: allow horizontal scroll on narrow phones */
+.nav { overflow-x: auto; justify-content: space-between; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { flex: 1 0 auto; }
+.tag.warn { background: var(--warn-soft); color: var(--warn); }
